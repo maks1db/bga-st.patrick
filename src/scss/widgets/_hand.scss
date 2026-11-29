@@ -82,17 +82,3 @@ body.stp-draft-open #stp-hand {
     position: relative;
     z-index: 960;
 }
-
-/* В фазе драфта рука мельче — ТОЛЬКО до 995px (на десктопе веер полного
-   размера). Масштаб ВСЕГО стока (карты + геометрия веера) к нижнему краю:
-   в отличие от zoom по картам, ужимается и свес веера над контейнером —
-   оверлей занимает больше высоты, ларец крупнее. Специфичность с ID выше
-   библиотечных классов. transform (не zoom): layout-размеры стока не
-   меняются — DraftOverlayWidget.syncBottom меряет реальные rect'ы и сам
-   подтягивает низ оверлея. */
-@media (max-width: $bp-grid) {
-    body.stp-draft-open #stp-hand .card-stock.hand-stock {
-        transform: scale(0.7);
-        transform-origin: bottom center;
-    }
-}
