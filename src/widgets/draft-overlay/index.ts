@@ -171,6 +171,9 @@ export class DraftOverlayWidget {
         if (!overlay || !hand) return;
         if (window.innerWidth <= 994) {
             overlay.style.setProperty('--stp-draft-bottom', '0px');
+            // Рука лежит поверх низа оверлея — при нехватке высоты карты
+            // наезжают на ларец: отодвигаем руку под ларец.
+            this.pushHandBelowChest();
             return;
         }
         const handRect = hand.getBoundingClientRect();
@@ -188,8 +191,29 @@ export class DraftOverlayWidget {
         }
     }
 
+    /** Узкий экран: отодвигаем руку под ларец через margin-top на
+     *  #stp-hand — карты не наезжают на подкладку. Отступ = низ ларца +
+     *  зазор − высота контента над рукой (низ предыдущего блока + gap
+     *  доски 12px). Контент оверлея идёт сверху вниз (не центрируется),
+     *  поэтому доска под рукой растёт, а низ ларца не едет — сходится
+     *  за один проход. Rect'ы в визуальных px делим на zoom платформы.
+     *  Места хватает — сбрасываем в '' (CSS margin-top: auto у низа). */
+    private pushHandBelowChest(): void {
+        const hand = document.getElementById('stp-hand');
+        const chest = document.getElementById('stp-draft-chest');
+        const board = document.getElementById('stp-board');
+        if (!hand || !chest || !board) return;
+        const zoom = hand.offsetHeight ? hand.getBoundingClientRect().height / hand.offsetHeight : 1;
+        const chestBottom = (chest.getBoundingClientRect().bottom - board.getBoundingClientRect().top) / zoom;
+        const prev = hand.previousElementSibling as HTMLElement | null;
+        const naturalTop = (prev ? prev.offsetTop + prev.offsetHeight : 0) + 12;
+        const margin = Math.ceil(chestBottom + 8) - naturalTop;
+        hand.style.marginTop = margin > 0 ? margin + 'px' : '';
+    }
+
     close(): void {
         document.body.classList.remove('stp-draft-bg', 'stp-draft-open');
+        document.getElementById('stp-hand')?.style.removeProperty('margin-top');
         this.timers.forEach(clearTimeout);
         this.timers = [];
         ['stp-draft-stepper', 'stp-take-relics', 'stp-pass-relics'].forEach(id => document.getElementById(id)?.remove());
