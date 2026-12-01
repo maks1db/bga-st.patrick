@@ -462,7 +462,7 @@ export class Game {
             const added = this.snakeStocks[winnerId].addCards(snakeCards);
             hide(); // СРАЗУ: элемент уже в документе (surface) — скрываем всю парковку
             await added;
-            await waitCardElements(`stp-snakes-${winnerId}`, snakeCards.map(c => `stp-card-${c.id}`));
+            await waitCardElements(`stp-snakes-${winnerId}`, snakeCards.map((c: Card) => `stp-card-${c.id}`));
             hide(); // на случай позднего появления элемента
             layoutSnakeZone(this, winnerId);
             requestAnimationFrame(() => {

@@ -471,12 +471,12 @@ function showRoundSummary(game, relics, losses) {
         const hpEl = document.getElementById(`stp-hp-${pid}`);
         const hp = hpEl ? parseInt(hpEl.textContent ?? '0', 10) : parseInt(p.score, 10);
         const relic = parseInt(String(relics[pid] ?? 0), 10);
-        const snakes = (game.snakeCards[pid] ?? []).length;
+        const bites = (game.snakeCards[pid] ?? []).reduce((sum, c) => sum + cardBites(c), 0);
         const dmg = parseInt(String(losses[pid] ?? 0), 10);
         const hpStart = hp + dmg; // счётчик уже после подсчёта — возвращаем HP на начало раунда
         return `<tr>
             <td class="stp-rs-name" style="color:#${p.color}">${p.name}</td>
-            <td>${snakes}</td>
+            <td>${bites}</td>
             <td>${relic}</td>
             <td class="${hp <= 0 ? 'stp-rs-dead' : ''}">${hpStart}${dmg > 0 ? ` <span class="stp-rs-dmg">(↓${dmg})</span>` : ''}</td>
         </tr>`;
@@ -492,7 +492,7 @@ function showRoundSummary(game, relics, losses) {
                 <table class="stp-rs-table">
                     <tr>
                         <th>${_('Player')}</th>
-                        <th><span class="stp-elt stp-elt-snake stp-elt-sm" title="${_('Snakes')}"></span></th>
+                        <th><span class="stp-elt stp-elt-snake stp-elt-sm" title="${_('Snake bites')}"></span></th>
                         <th><span class="stp-elt stp-elt-relic stp-elt-sm" title="${_('Relics')}"></span></th>
                         <th><span class="stp-elt stp-elt-heart stp-elt-sm" title="${_('Health')}"></span></th>
                     </tr>
@@ -1311,7 +1311,7 @@ class Game {
             const added = this.snakeStocks[winnerId].addCards(snakeCards);
             hide(); // СРАЗУ: элемент уже в документе (surface) — скрываем всю парковку
             await added;
-            await waitCardElements(`stp-snakes-${winnerId}`, snakeCards.map(c => `stp-card-${c.id}`));
+            await waitCardElements(`stp-snakes-${winnerId}`, snakeCards.map((c) => `stp-card-${c.id}`));
             hide(); // на случай позднего появления элемента
             layoutSnakeZone(this, winnerId);
             requestAnimationFrame(() => {
